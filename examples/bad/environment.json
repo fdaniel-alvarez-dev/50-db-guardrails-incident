@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "name": "unsafe-estate",
+    "data_classification": "unknown",
+    "owner_team": "ad-hoc",
+    "ticketing_system": "none",
+    "oncall": { "rotation": "best-effort", "runbooks_dir": "docs/runbooks", "drill_frequency_days": 999 }
+  },
+  "guardrail_targets": {
+    "min_backup_retention_days": 14,
+    "max_restore_test_age_days": 30,
+    "max_rpo_minutes": 15,
+    "max_rto_minutes": 60,
+    "max_patch_age_days": 60
+  },
+  "instances": [
+    {
+      "id": "sql-prod-unsafe",
+      "engine": "sqlserver",
+      "environment": "prod",
+      "ha": { "mode": "none", "replication": "none", "rpo_minutes": 240, "rto_minutes": 600 },
+      "backup": {
+        "enabled": true,
+        "schedule": "daily-full",
+        "retention_days": 3,
+        "encryption": "none",
+        "offsite_copy": false,
+        "restore_test_frequency_days": 365,
+        "last_restore_test_utc": "2024-01-01T00:00:00Z"
+      },
+      "patching": { "cadence": "ad-hoc", "last_patch_utc": "2024-01-01T00:00:00Z", "documented_change_record": false },
+      "monitoring": { "slo": { "availability_target": 0.0, "p95_query_ms_budget": 0 }, "slow_query_threshold_ms": 999999, "alerts": [] },
+      "security": {
+        "tls_required": false,
+        "at_rest_encryption": false,
+        "audit": { "enabled": false, "retention_days": 0 },
+        "accounts": [
+          { "name": "app", "type": "app", "role": "admin", "credential": "SuperSecretPassword123!" }
+        ],
+        "shared_admin_accounts": true
+      },
+      "changes": { "migration_process": { "preflight_checks": [], "rollback_plan": "none", "canary": false } }
+    }
+  ]
+}
+
